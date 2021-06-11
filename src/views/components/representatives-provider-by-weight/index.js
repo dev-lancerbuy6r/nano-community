@@ -18,7 +18,7 @@ const mapStateToProps = createSelector(getRepresentatives, (accounts) => {
 
     onlineStake = BigNumber(rep.telemetry.weight).plus(onlineStake)
 
-    const provider = rep.meta.provider
+    const provider = rep.network.asname
     if (!provider) {
       providers.unknown = BigNumber(rep.telemetry.weight)
         .plus(providers.unknown)
