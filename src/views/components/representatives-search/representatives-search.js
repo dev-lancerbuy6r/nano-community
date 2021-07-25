@@ -35,16 +35,14 @@ export default class RepresentativesSearch extends React.Component {
     return (
       <div className='representatives__search'>
         <input
-          className='representatives__search-input'
+          className='search__input'
           type='text'
           placeholder='Filter by account, alias, ip'
           value={this.state.value}
           onChange={this.handleChange}
         />
         {this.state.value && (
-          <div
-            className='representatives__search-clear'
-            onClick={this.handleClick}>
+          <div className='search__input-clear' onClick={this.handleClick}>
             <ClearIcon />
           </div>
         )}
