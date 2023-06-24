@@ -110,6 +110,7 @@ export default class LedgerChartBlocks extends React.Component {
               BigNumber(d[1]).shiftedBy(-30).toNumber()
             ])}
             label='Send Stats'
+            show_total
           />
           <LedgerChartMetrics
             data={data.change_volume.map((d) => [
@@ -117,6 +118,7 @@ export default class LedgerChartBlocks extends React.Component {
               BigNumber(d[1]).shiftedBy(-30).toNumber()
             ])}
             label='Change Stats'
+            show_total
           />
         </div>
       </>
