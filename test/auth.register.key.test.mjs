@@ -6,6 +6,7 @@ import nano from 'nanocurrency'
 
 import server from '#api/server.mjs'
 import knex from '#db'
+import { sign_nano_community_link_key } from '#common'
 import { mochaGlobalSetup } from './global.mjs'
 
 process.env.NODE_ENV = 'test'
@@ -35,11 +36,12 @@ describe('API /auth/register/key', () => {
         nano_account_public_key.toString('hex')
       )
 
-      const signature = ed25519.sign(
-        public_key.toString('hex'),
+      const signature = sign_nano_community_link_key({
+        linked_public_key: public_key.toString('hex'),
+        nano_account,
         nano_account_private_key,
         nano_account_public_key
-      )
+      })
 
       const response = await chai
         .request(server)
@@ -60,7 +62,7 @@ describe('API /auth/register/key', () => {
       expect(saved_row).to.exist
       expect(saved_row.account).to.equal(nano_account)
       expect(saved_row.public_key).to.equal(public_key.toString('hex'))
-      expect(saved_row.signature).to.equal(signature.toString('hex'))
+      expect(saved_row.link_signature).to.equal(signature.toString('hex'))
       expect(saved_row.created_at).to.be.a('number')
       expect(saved_row.created_at).to.equal(response.body.created_at)
     })
@@ -123,7 +125,12 @@ describe('API /auth/register/key', () => {
       )
       const public_key = ed25519.publicKey(private_key)
       const account = 'someaccount'
-      const signature = ed25519.sign(public_key, private_key, public_key)
+      const signature = sign_nano_community_link_key({
+        linked_public_key: public_key.toString('hex'),
+        nano_account: account,
+        nano_account_private_key: private_key,
+        nano_account_public_key: public_key
+      })
       const response = await chai
         .request(server)
         .post('/api/auth/register/key')
@@ -155,11 +162,12 @@ describe('API /auth/register/key', () => {
       const nano_account_public_key = ed25519.publicKey(
         nano_account_private_key
       )
-      const signature = ed25519.sign(
-        public_key,
+      const signature = sign_nano_community_link_key({
+        linked_public_key: public_key.toString('hex'),
+        nano_account,
         nano_account_private_key,
         nano_account_public_key
-      )
+      })
 
       const response = await chai
         .request(server)
