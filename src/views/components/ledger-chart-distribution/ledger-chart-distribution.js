@@ -7,31 +7,32 @@ import { LineChart } from 'echarts/charts'
 import { TooltipComponent, GridComponent } from 'echarts/components'
 import { CanvasRenderer } from 'echarts/renderers'
 
+import { base_ranges, base_range_labels } from '@core/constants'
 import { download_csv, download_json } from '@core/utils'
 
 echarts.use([LineChart, TooltipComponent, GridComponent, CanvasRenderer])
 
 const color_map = {
   // high
-  _1000000_relative_supply: '#ffd700', // Gold
-  _100000_relative_supply: '#f9c74f', // Maize Crayola
-  _10000_relative_supply: '#f4a261', // Sandy Brown
-  _1000_relative_supply: '#e63946', // Red
+  _1000000: '#ffd700', // Gold
+  _100000: '#f9c74f', // Maize Crayola
+  _10000: '#f4a261', // Sandy Brown
+  _1000: '#e63946', // Red
 
   // medium
-  _100_relative_supply: '#0077b6', // Star Command Blue
-  _10_relative_supply: '#023e8a', // Royal Blue Dark
-  _1_relative_supply: '#0096c7', // Pacific Blue
+  _100: '#0077b6', // Star Command Blue
+  _10: '#023e8a', // Royal Blue Dark
+  _1: '#0096c7', // Pacific Blue
 
   // low
-  _01_relative_supply: '#6DB65B', // Apple Green
-  _001_relative_supply: '#57A55A', // Medium Sea Green
-  _0001_relative_supply: '#3D8B57', // Jungle Green
-  _00001_relative_supply: '#2C6E49', // Bottle Green
+  _01: '#6DB65B', // Apple Green
+  _001: '#57A55A', // Medium Sea Green
+  _0001: '#3D8B57', // Jungle Green
+  _00001: '#2C6E49', // Bottle Green
 
   // micro
-  _000001_relative_supply: '#911eb4', // Purple
-  _000001_below_relative_supply: '#dcbeff' // Lavender Blush
+  _000001: '#911eb4', // Purple
+  _000001_below: '#dcbeff' // Lavender Blush
 }
 
 export default function LedgerChartDistribution({
@@ -54,27 +55,11 @@ export default function LedgerChartDistribution({
     return data
   }, [price_history])
 
-  const ranges = {
-    _1000000_relative_supply: '>1M',
-    _100000_relative_supply: '100K to 1M',
-    _10000_relative_supply: '10K to 100K',
-    _1000_relative_supply: '1K to 10K',
-    _100_relative_supply: '100 to 1K',
-    _10_relative_supply: '10 to 100',
-    _1_relative_supply: '1 to 10',
-    _01_relative_supply: '0.1 to 1',
-    _001_relative_supply: '0.01 to 0.1',
-    _0001_relative_supply: '0.001 to 0.01',
-    _00001_relative_supply: '0.0001 to 0.001',
-    _000001_relative_supply: '0.00001 to 0.0001',
-    _000001_below_relative_supply: '<0.00001'
-  }
-
-  const series_data = Object.entries(ranges).map(([key, value], index) => {
+  const series_data = base_ranges.map((key) => {
     const color = color_map[key]
 
     return {
-      name: value,
+      name: base_range_labels[key],
       type: 'line',
       stack: 'total',
       color,
@@ -89,7 +74,7 @@ export default function LedgerChartDistribution({
       emphasis: {
         focus: 'series'
       },
-      data: data[key].map((item) => [item[0], item[1]])
+      data: data[`${key}_relative_supply`].map((item) => [item[0], item[1]])
     }
   })
 
@@ -147,10 +132,10 @@ export default function LedgerChartDistribution({
 
   const handle_download_csv = () => {
     const download_data = []
-    Object.entries(ranges).forEach(([key, value]) => {
-      data[key].forEach((item) => {
+    base_ranges.forEach((key) => {
+      data[`${key}_relative_supply`].forEach((item) => {
         download_data.push({
-          range: value,
+          range: base_range_labels[key],
           date: item[0],
           relative_supply: item[1]
         })
@@ -170,8 +155,10 @@ export default function LedgerChartDistribution({
       data: {}
     }
 
-    Object.entries(ranges).forEach(([key, value]) => {
-      download_data.data[value] = data[key].map((item) => ({
+    base_ranges.forEach((key) => {
+      download_data.data[base_range_labels[key]] = data[
+        `${key}_relative_supply`
+      ].map((item) => ({
         date: item[0],
         relative_supply: item[1]
       }))
